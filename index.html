@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WildlifeGO!</title>
+<meta name="claude:search" content="A camera game where you turn around to find cartoon animals, scan them inside a box, and stop a moving arrow in the green zone to catch them. Caught animals go into a bag. A creature-catching AR style game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--ink:#17324d;--paper:#fff;--sun:#ffd23f;--go:#2fbf71;--no:#ef476f;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ink:#eaf4ff;--paper:#14283d}}
+:root[data-theme=dark]{color-scheme:dark;--ink:#eaf4ff;--paper:#14283d}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:700 16px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+#world{position:relative;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#8fd3f4}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.a{position:absolute;left:0;top:0;font-size:80px;line-height:1;filter:drop-shadow(0 8px 4px #0006);pointer-events:none}
+.pill{position:absolute;background:var(--paper);border-radius:24px;padding:10px 16px}
+#msg{top:12px;left:12px;right:110px;text-align:center}
+#bagBtn{top:12px;right:12px}
+button{font:inherit;color:var(--ink);border:0;cursor:pointer}
+#go{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:180px;padding:18px;border-radius:40px;background:var(--sun);color:#17324d;font-size:24px;box-shadow:0 5px 0 #0005}
+#box{position:absolute;left:50%;top:45%;width:200px;height:200px;margin:-100px;border:6px dashed #fff;border-radius:24px;filter:drop-shadow(0 0 3px #000)}
+#meter{position:absolute;right:28px;top:45%;width:30px;height:260px;margin-top:-130px;border:3px solid #fff;border-radius:8px;background:linear-gradient(var(--no) 0 38%,var(--go) 38% 62%,var(--no) 62%)}
+#arrow{position:absolute;right:100%;margin:-18px 2px 0 0;font-size:30px;color:#fff;text-shadow:0 0 4px #000}
+#bag{position:absolute;inset:80px 16px 110px;border-radius:24px;overflow:auto;text-align:center}
+#bag p{font-size:20px;padding:8px}
+#start{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:24px}
+#start button{padding:18px 36px;border-radius:40px;background:var(--sun);color:#17324d;font-size:22px}
+.a{width:80px;height:80px}
+.a img{width:100%;height:100%;object-fit:contain}
+.hand{position:absolute;bottom:0;width:30%;max-width:170px;pointer-events:none}
+#pack{left:0}
+#right{right:0}
+#go{width:150px;z-index:1}
+#bag,#start{z-index:2}
+#got{position:absolute;left:50%;top:45%;width:min(360px,92%);transform:translate(-50%,-50%);text-align:center;border-radius:24px;padding:18px;background:var(--paper);font-size:26px;z-index:1}
+#got div{font-size:140px;height:min(320px,48vh);line-height:min(320px,48vh)}
+#got img{width:100%;height:100%;object-fit:contain;vertical-align:top}
+#next{margin-top:12px;padding:14px 32px;border-radius:40px;background:var(--sun);color:#17324d;font-size:22px}
+#logo{max-width:min(420px,90vw);max-height:40vh}
+/* kids theme */
+html:root:root{color-scheme:light;--ink:#2b2171;--paper:#fff}
+body,button{font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+.pill,#got,#go,#start button,#next{border:5px solid var(--ink);box-shadow:0 7px 0 var(--ink);color:var(--ink)}
+button:active{translate:0 5px;box-shadow:0 2px 0 var(--ink)!important}
+button:focus-visible{outline:5px solid #ff5fa2;outline-offset:3px}
+#msg{background:#fff36d;font-size:18px}
+#bagBtn{background:#6ee7ff;font-size:24px}
+#go,#start button{background:#ff5fa2;color:#fff;font-size:30px;text-shadow:0 3px 0 var(--ink)}
+#start button{padding:16px 56px;animation:bounce 1.2s infinite}
+#next{background:#63e05c;font-size:28px}
+#start{background:linear-gradient(transparent 68%,#72d957 68%),radial-gradient(circle at 85% 10%,#ffe14a 0 55px,transparent 57px),#79d7ff}
+#start::before{content:"🦁 🐼 🦊 🐸";font-size:48px}
+#start p{background:#fff;border:5px solid var(--ink);border-radius:28px;padding:14px 18px;max-width:340px;font-size:19px}
+#start h1{font-size:48px;color:#fff;text-shadow:0 5px 0 var(--ink)}
+#got{background:#fff36d;font-size:34px;border-width:7px;animation:pop .35s}
+#got div{background:#fff;border-radius:24px;margin:8px 0}
+#bag{background:#b9f0ff}
+#bag p{background:#fff;border:4px solid var(--ink);border-radius:20px;margin:8px;font-size:26px}
+#box{border:9px dashed #fff36d;border-radius:50px}
+#meter{border:5px solid var(--ink);border-radius:20px;width:40px}
+#arrow{font-size:40px;color:#fff36d}
+.hand path,.hand rect{stroke:var(--ink);stroke-width:5;stroke-linejoin:round}
+#pack path:first-child{stroke:#e8443a;stroke-width:14}
+#pack rect{fill:#ff5f52}
+#pack rect+rect{fill:#6ee7ff}
+@keyframes bounce{50%{scale:1.08}}
+@keyframes pop{from{scale:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#got{width:min(600px,96%)}
+#got .row{display:flex;gap:8px;align-items:center;background:none;height:auto;line-height:1.3;font-size:inherit;margin:8px 0}
+#got .row p{width:40%;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:10px;font-size:17px}
+#got .row div{flex:1;min-width:0;margin:0;font-size:110px}
+.fact{font-size:19px;line-height:1.35;margin-top:6px}
+#got{max-height:94%;overflow:auto}
+#got div{height:min(280px,34vh);line-height:min(280px,34vh)}
+.tag{display:block;width:fit-content;margin:4px auto;padding:4px 18px;border:4px solid var(--ink);border-radius:20px;background:var(--c);font-size:20px;line-height:1.3}
+#bag p{background:var(--c)}
+#bag small{display:block;font-size:17px}
+#bar{position:absolute;top:214px;left:12px;right:12px;display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:12px 8px;z-index:1}
+#bar .pill{position:static;padding:8px 6px;font-size:14px;text-align:center}
+#wallet{background:#63e05c}
+#wallet small{display:block;font-size:13px}
+#shopBtn{background:#6ee7ff}
+#rarBtn{background:#fff36d}
+#enchBtn{background:#c18bff}
+#forgeBtn{background:#ffb347}
+#wallet{border-radius:14px;margin-bottom:4px;padding:2px 8px}
+#wallet small{display:inline;margin-left:8px}
+#enchBtn{grid-area:1/2;justify-self:end}
+#rarBtn{grid-area:1/1;justify-self:start}
+#bar #shopBtn{grid-area:2/1;justify-self:start;font-size:18px;padding:12px}
+#bar #forgeBtn{grid-area:2/2;justify-self:end;font-size:18px;padding:12px}
+#level{top:12px;left:12px;right:12px;text-align:center;z-index:1}
+#msg,#bagBtn{top:116px}
+#level .track{height:12px;margin-top:4px;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff}
+#level .fill{height:100%;background:#ff5fa2}
+#bar .locked{background:#c4c9d4}
+#ench h2,#forge h2{font-size:20px;padding:8px}
+#rar,#shop,#ench,#forge{position:absolute;inset:344px 16px 16px;border-radius:24px;overflow:auto;text-align:center;background:#b9f0ff;z-index:2}
+#rar p{display:flex;justify-content:space-between;background:var(--c);border:4px solid var(--ink);border-radius:20px;margin:8px;padding:8px 16px;font-size:20px}
+#bag{top:344px;bottom:16px}
+#shop p,#ench p,#forge p{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--c);border:4px solid var(--ink);border-radius:20px;margin:8px;padding:8px 12px;font-size:19px;text-align:left}
+#shop small,#ench small,#forge small{display:block;font-size:15px}
+#shop button,#ench button,#forge button{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:8px 12px;flex-shrink:0}
+#bar #zooBtn{grid-area:3/1;justify-self:start;background:#63e05c;font-size:18px;padding:12px}
+#zoo{position:absolute;inset:0;z-index:5;background:#72d957}
+#zoo canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#zooTitle{top:12px;left:12px;right:12px;text-align:center;background:#fff36d;font-size:20px}
+#zooClose{bottom:20px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#ff5fa2;color:#fff;font-size:20px}
+#go .e,#play .e,#next .e{display:none}
+/* phones and tablets: emoji-only buttons, level number and bar only */
+@media (pointer:coarse),(max-width:600px){
+  .t{display:none}
+  #go .e,#play .e,#next .e{display:inline}
+  #world #bar button{font-size:26px;padding:5px 14px}
+}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="world">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="animals"></div>
+  <svg id="pack" class="hand" viewBox="0 0 150 180" aria-label="Hand holding a backpack">
+    <path d="M50 45q25-45 50 0" fill="none" stroke="#1f6f50" stroke-width="12"/>
+    <rect x="25" y="40" width="100" height="115" rx="32" fill="#2f9e6f"/>
+    <rect x="42" y="95" width="66" height="45" rx="12" fill="#ffd23f"/>
+    <path d="M0 180V140L45 120q35-5 35 12t-25 18l-10 30Z" fill="#d99a6c" stroke="#8a5537" stroke-width="3"/>
+  </svg>
+  <svg id="right" class="hand" viewBox="0 0 150 180" aria-hidden="true">
+    <path d="M150 180V125L100 100 85 55q-18-10-20 8l8 40-30-8q-20 2-8 18l35 25 25 42Z" fill="#d99a6c" stroke="#8a5537" stroke-width="3"/>
+  </svg>
+  <div id="got" hidden></div>
+  <div id="box" hidden></div>
+  <div id="meter" hidden><span id="arrow">▶</span></div>
+  <div id="level" class="pill"><div id="wallet"></div><div id="lv"></div></div>
+  <div id="msg" class="pill">Look around for animals</div>
+  <button id="bagBtn" class="pill">🎒 <span id="n">0</span></button>
+  <div id="bag" class="pill" hidden></div>
+  <div id="bar">
+    <button id="shopBtn" class="pill"><span class="e">🛒</span><span class="t"> Shop</span></button>
+    <button id="enchBtn" class="pill"><span class="e">✨</span><span class="t"> Enchant</span></button>
+    <button id="rarBtn" class="pill"><span class="e">⭐</span><span class="t"> Rarities</span></button>
+    <button id="forgeBtn" class="pill"><span class="e">🔨</span><span class="t"> Forge</span></button>
+    <button id="zooBtn" class="pill"><span class="e">🦁</span><span class="t"> Zoo</span></button>
+  </div>
+  <div id="shop" class="pill" hidden></div>
+  <div id="ench" class="pill" hidden></div>
+  <div id="forge" class="pill" hidden></div>
+  <div id="rar" class="pill" hidden></div>
+  <button id="go" aria-label="Scan"><span class="e">🔍</span><span class="t"> SCAN</span></button>
+  <div id="zoo" hidden>
+    <canvas id="zooMap"></canvas>
+    <div id="zooTitle" class="pill"></div>
+    <button id="zooClose" class="pill"><span class="e">✖</span><span class="t"> Hide zoo</span></button>
+  </div>
+  <div id="start">
+    <h1><img id="logo" src="logo1.png" alt="WildlifeGO!" onerror="this.replaceWith(this.alt)"></h1>
+    <p>Turn around to find animals. Allow the camera and motion sensors, and watch where you step.</p>
+    <button id="play" aria-label="Play"><span class="e">▶️</span><span class="t"> PLAY!</span></button>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id), rad=Math.PI/180;
+const KINDS=[['🦊','Fox'],['🐼','Panda'],['🐸','Frog'],['🦁','Lion'],['🐧','Penguin'],['🐘','Elephant'],['🦒','Giraffe'],['🐢','Turtle']];
+// name, chance in %, colour, money multiplier (chances add up to 100)
+const RARITIES=[['Common',50,'#63e05c',1],['Basic',25,'#c4c9d4',1.5],['Rare',15,'#5ab8ff',2.5],['Mythic',8,'#c18bff',4],['Divine',1,'#ffd23f',5.5],['Exotic',0.7,'#ff8fd0',7],['Transcendent',0.3,'#ff5a5a',10]];
+function rollRarity(){let n=Math.random()*100;return RARITIES.find(r=>(n-=r[1])<0)||RARITIES[0]}
+const tag=r=>`<span class="tag" style="--c:${r[2]}">${r[0]}</span>`;
+let bag=[];try{bag=JSON.parse(localStorage.getItem('bag'))||[]}catch(e){}
+const FACTS={
+Fox:["Foxes can hear mice moving under the snow!","A fox’s bushy tail helps keep it warm.","Baby foxes are called kits."],
+Panda:["Pandas can spend over 12 hours a day eating!","Pandas eat mostly bamboo.","A newborn panda is tiny, pink and about 100 grams."],
+Frog:["Most frogs soak up water through their skin!","Baby frogs are called tadpoles.","Many frogs can jump many times their body length."],
+Lion:["A lion’s roar can be heard about 8 km away!","A group of lions is called a pride.","Lions can rest for up to 20 hours a day."],
+Penguin:["Penguins can’t fly, but they are super swimmers!","Emperor penguin dads keep their egg warm on their feet.","African penguins live in South Africa and Namibia."],
+Elephant:["Elephants are the biggest animals on land!","An elephant’s trunk has no bones.","Elephants flap their ears to cool down."],
+Giraffe:["Giraffes are the tallest animals on Earth!","A giraffe’s tongue is about 45 cm long.","A giraffe has seven neck bones, just like you!"],
+Turtle:['A turtle’s shell is part of its skeleton!','Turtles lay their eggs on land.','Turtles have no teeth.']};
+let animals=[], state='idle', target=null, hold=0, t=0, pos=50, misses=0, last=0;
+let factAudio = null;
+function playFactAudio(name, factNumber){
+  if(factAudio){factAudio.pause();factAudio.currentTime=0;}
+  factAudio = new Audio(`${encodeURIComponent(name)}%20Facts/Fact${factNumber}.mp3`);
+  factAudio.preload = 'auto';
+  const playback = factAudio.play();
+  if(playback && typeof playback.catch === 'function'){
+    playback.catch(()=>{});
+  }
+}
+function stopFactAudio(){
+  if(factAudio){factAudio.pause();factAudio.currentTime=0;factAudio=null;}
+}
+let ori={a:0,b:90,g:0}, sensor=false, drag=null;
+
+// uses Name.png beside the page; shows the emoji if it is missing
+function pic(name,e){return `<img src="${name.toLowerCase()}.png" alt="${name}" onerror="this.replaceWith('${e}')">`}
+function spawn(az){
+  const [e,name]=KINDS[Math.random()*KINDS.length|0];
+  const el=document.createElement('div');el.className='a';el.textContent=e;
+  const r=rollRarity();el.style.filter=`drop-shadow(0 0 6px ${r[2]}) drop-shadow(0 0 14px ${r[2]}) drop-shadow(0 8px 4px #0006)`;$('animals').append(el);
+  az=(az??Math.random()*360)*rad;const up=(Math.random()*30-15)*rad;
+  animals.push({e,name,r,el,d:[Math.sin(az)*Math.cos(up),Math.cos(az)*Math.cos(up),Math.sin(up)]});
+}
+// world direction -> phone coordinates
+function toPhone([x,y,z]){
+  const ca=Math.cos(ori.a*rad),sa=Math.sin(ori.a*rad),cb=Math.cos(ori.b*rad),sb=Math.sin(ori.b*rad),cg=Math.cos(ori.g*rad),sg=Math.sin(ori.g*rad);
+  return [
+    x*(ca*cg-sa*sb*sg)+y*(sa*cg+ca*sb*sg)-z*cb*sg,
+    -x*sa*cb+y*ca*cb+z*sb,
+    x*(ca*sg+sa*sb*cg)+y*(sa*sg-ca*sb*cg)+z*cb*cg];
+}
+function label(id,emoji,text){$(id).innerHTML=`<span class="e">${emoji}</span><span class="t"> ${text}</span>`;$(id).setAttribute('aria-label',text)}
+function say(s){$('msg').textContent=s}
+function count(){$('n').textContent=bag.length}
+function reset(text){stopFactAudio();state='idle';target=null;misses=0;$('box').hidden=$('meter').hidden=true;label('go','🔍','SCAN');say(text)}
+
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  const W=$('world').clientWidth,H=$('world').clientHeight,f=Math.max(W,H)*.8;
+  let inBox=null;
+  for(const q of animals){
+    const [x,y,z]=toPhone(q.d), front=z<-.2;
+    const sx=W/2+f*x/-z, sy=H*.45-f*y/-z;
+    q.el.hidden=!front||(state==='catch'&&q!==target);
+    if(state==='catch'&&q===target){q.el.hidden=false;q.el.style.transform=`translate(${W/2-40}px,${H*.45-40}px)`;continue}
+    if(front){
+      q.el.style.transform=`translate(${sx-40}px,${sy-40+Math.sin(now/300)*5}px)`;
+      if(Math.abs(sx-W/2)<60&&Math.abs(sy-H*.45)<60)inBox=q;
+    }
+  }
+  if(state==='scan'){
+    hold=inBox?hold+dt:0;
+    $('box').style.borderColor=inBox?'#2fbf71':'#fff';
+    if(hold>.6){state='catch';target=inBox;t=0;$('box').hidden=true;closePanels();$('meter').hidden=false;label('go','🎯','CATCH!');say(`${target.r[0]} ${target.name}! Stop the arrow in green`)}
+  }else if(state==='catch'){
+    t+=dt;pos=50+48*Math.sin(t*3.5);$('arrow').style.top=pos+'%';
+  }
+  requestAnimationFrame(frame);
+}
+
+async function celebrate(e,name,r){
+  const card=$('got');state='got';$('meter').hidden=true;$('go').hidden=true;say('Nice catch!');
+  card.innerHTML=`<div>${e}</div>${tag(r)}`;card.hidden=false;
+  await new Promise(r=>setTimeout(r,500));
+  const c=card.getBoundingClientRect(),p=$('pack').getBoundingClientRect();
+  await card.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(-50%,-50%) translate(${p.left+p.width/2-c.left-c.width/2}px,${p.top+p.height/2-c.top-c.height/2}px) scale(.08) rotate(-360deg)`,opacity:.8}],{duration:900,easing:'ease-in'}).finished;
+  card.hidden=true;count();showMoney();
+  await $('pack').animate([{transform:'none'},{transform:'scale(1.2)'},{transform:'none'}],350).finished;
+  const factNumber = (Math.random()*3|0)+1;
+  card.innerHTML=`YOU GOT<div>${pic(name,e)}</div>${name}!${tag(r)}<p class="fact">${FACTS[name][factNumber-1]}</p><button id="next" aria-label="Continue"><span class="e">➡️</span><span class="t"> CONTINUE</span></button>`;card.hidden=false;
+  playFactAudio(name, factNumber);
+  await new Promise(r=>$('next').onclick=r);
+  stopFactAudio();
+  card.hidden=true;
+  $('go').hidden=false;showLevel();
+  const levelUp=levelOf(caught)>levelOf(caught-1);
+  reset(levelUp?`Level up! You are level ${levelOf(caught)}`:`${r[0]} ${name} is in your backpack`);
+}
+$('go').onclick=()=>{
+  closePanels();
+  if(state==='idle'){state='scan';hold=0;$('box').hidden=false;label('go','✖','Cancel');say('Get an animal in the box')}
+  else if(state==='scan')reset('Look around for animals');
+  else if(pos>=38&&pos<=62){
+    bag.push(target.e+' '+target.name+'|'+target.r[0]);try{localStorage.setItem('bag',JSON.stringify(bag))}catch(e){}
+    const {e,name,r}=target;
+    caught++;try{localStorage.setItem('caught',caught)}catch(err){}remove(target);target=null;celebrate(e,name,r);
+  }else if(++misses>=3){remove(target);reset('It ran away! Find another')}
+  else say(`Missed! ${3-misses} ${misses===2?'try':'tries'} left`);
+};
+function remove(q){q.el.remove();animals=animals.filter(a=>a!==q);spawn()}
+
+$('rar').innerHTML=RARITIES.map(r=>`<p style="--c:${r[2]}"><span>${r[0]}</span><span>${r[1]}%</span></p>`).join('');
+// sell price is 10x the per-second earnings
+const EARNS={Fox:5,Panda:6,Frog:6,Lion:9,Penguin:7,Elephant:7,Giraffe:6,Turtle:8};
+function info(entry){
+  const [animal,rarity,forged]=entry.split('|'),boost=Number(forged)||1,r=RARITIES.find(x=>x[0]===rarity)||RARITIES[0];
+  const mult=r[3]*boost,earns=EARNS[animal.split(' ')[1]]*mult;
+  return {animal,r,boost,mult,earns,price:earns*10,label:boost>1?`${r[0]}, forged x${mult}`:r[0]};
+}
+const cash=n=>'$'+n.toLocaleString('en-US',{maximumFractionDigits:2});
+const income=()=>bag.reduce((sum,entry)=>sum+info(entry).earns,0);
+let money=0;try{money=Number(localStorage.getItem('money'))||0}catch(e){}
+function showMoney(){$('wallet').innerHTML=`💰 ${cash(money)}<small>+${cash(income())} per second</small>`}
+function addMoney(n){money=Math.round((money+n)*100)/100;try{localStorage.setItem('money',money)}catch(e){}showMoney()}
+setInterval(()=>{if($('start').hidden)addMoney(income())},1000);
+function showBag(){
+  $('bag').innerHTML=bag.length?bag.map(entry=>{const x=info(entry);return `<p style="--c:${x.r[2]}">${x.animal}<small>${x.label}, ${cash(x.earns)} per second</small></p>`}).join(''):'<p>Your bag is empty. Press SCAN to catch your first animal.</p>';
+}
+function showShop(){
+  $('shop').innerHTML=bag.length?bag.map((entry,i)=>{const x=info(entry);return `<p style="--c:${x.r[2]}"><span>${x.animal}<small>${x.label}, ${cash(x.earns)} per second</small></span><button data-i="${i}">Sell ${cash(x.price)}</button></p>`}).join(''):'<p>No pets to sell yet. Catch some first!</p>';
+}
+// first tap asks, second tap sells
+$('shop').onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(!btn.dataset.sure){showShop();const again=$('shop').querySelector(`[data-i="${btn.dataset.i}"]`);again.dataset.sure=1;again.textContent='Tap to confirm';return}
+  const [sold]=bag.splice(btn.dataset.i,1);
+  try{localStorage.setItem('bag',JSON.stringify(bag))}catch(err){}
+  addMoney(info(sold).price);count();showShop();
+};
+function toggle(id){
+  if(state==='catch'||state==='got')return;
+  const open=$(id).hidden;closePanels();$(id).hidden=!open;
+}
+function closePanels(){$('bag').hidden=$('shop').hidden=$('rar').hidden=$('ench').hidden=$('forge').hidden=true}
+$('rar').innerHTML=RARITIES.map(r=>`<p style="--c:${r[2]}"><span>${r[0]} (x${r[3]} money)</span><span>${r[1]}%</span></p>`).join('');
+$('rarBtn').onclick=()=>toggle('rar');
+// cost to change a pet INTO each rarity
+const COSTS={Common:50,Basic:100,Rare:220,Mythic:450,Divine:800,Exotic:1820,Transcendent:3650};
+let pick=null;
+function showEnchant(){
+  if(pick===null){
+    $('ench').innerHTML=bag.length?'<h2>Pick a pet to enchant</h2>'+bag.map((entry,i)=>{const x=info(entry);return `<p style="--c:${x.r[2]}"><span>${x.animal}<small>${x.label}</small></span><button data-i="${i}">Choose</button></p>`}).join(''):'<p>No pets to enchant yet. Catch some first!</p>';
+    return;
+  }
+  const x=info(bag[pick]);
+  $('ench').innerHTML=`<h2>${x.animal} is ${x.label}</h2>`+RARITIES.filter(r=>r[0]!==x.r[0]).map(r=>`<p style="--c:${r[2]}"><span>${r[0]}<small>${cash(EARNS[x.animal.split(' ')[1]]*r[3]*x.boost)} per second</small></span><button data-r="${r[0]}">${cash(COSTS[r[0]])}</button></p>`).join('')+'<p><button data-back="1">⬅ Back</button></p>';
+}
+$('ench').onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const d=btn.dataset;
+  if(d.i!==undefined)pick=Number(d.i);
+  else if(d.back)pick=null;
+  else{
+    const cost=COSTS[d.r];
+    if(money<cost){btn.textContent=`Need ${cash(cost-money)} more`;return}
+    if(!d.sure){showEnchant();const again=$('ench').querySelector(`[data-r="${d.r}"]`);again.dataset.sure=1;again.textContent='Tap to confirm';return}
+    bag[pick]=info(bag[pick]).animal+'|'+d.r+'|'+info(bag[pick]).boost;
+    try{localStorage.setItem('bag',JSON.stringify(bag))}catch(err){}
+    addMoney(-cost);pick=null;
+  }
+  showEnchant();$('ench').scrollTop=0;
+};
+// forge: 3 of the same pet with the same multiplier become 1
+function showForge(){
+  const groups={};
+  bag.forEach((entry,i)=>{const x=info(entry);(groups[x.animal+x.mult]??=[]).push(i)});
+  const list=Object.values(groups).sort((a,b)=>b.length-a.length);
+  $('forge').innerHTML='<h2>Combine 3 matching pets</h2>'+(list.length?list.map(g=>{const x=info(bag[g[0]]);return `<p style="--c:${x.r[2]}"><span>${x.animal} (${g.length}/3)<small>${x.label}, makes x${x.mult*3} when forged</small></span>${g.length>=3?`<button data-g="${g.slice(0,3)}">Forge</button>`:''}</p>`}).join(''):'<p>No pets to forge yet. Catch some first!</p>');
+}
+$('forge').onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  const g=btn.dataset.g;
+  if(!btn.dataset.sure){showForge();const again=$('forge').querySelector(`[data-g="${g}"]`);again.dataset.sure=1;again.textContent='Tap to confirm';return}
+  const ids=g.split(',').map(Number),x=info(bag[ids[0]]);
+  bag=bag.filter((entry,i)=>!ids.includes(i));
+  bag.push(`${x.animal}|${x.r[0]}|${x.boost*3}`);
+  try{localStorage.setItem('bag',JSON.stringify(bag))}catch(err){}
+  count();showMoney();showForge();
+};
+// level 2 needs 5 pets caught, then the total doubles for each level
+let caught=0;
+try{caught=Number(localStorage.getItem('caught'))||bag.reduce((sum,entry)=>sum+info(entry).boost,0)}catch(e){}
+const levelOf=n=>n<5?1:2+Math.floor(Math.log2(n/5));
+const UNLOCK={ench:4,forge:6};
+function showLevel(){
+  const lv=levelOf(caught),prev=lv>1?5*2**(lv-2):0,next=5*2**(lv-1);
+  $('lv').innerHTML=`Level ${lv}<span class="t">: ${caught}/${next} pets to level ${lv+1}</span><div class="track"><div class="fill" style="width:${(caught-prev)/(next-prev)*100}%"></div></div>`;
+  for(const [id,need,emoji,text] of [['enchBtn',UNLOCK.ench,'✨','Enchant'],['forgeBtn',UNLOCK.forge,'🔨','Forge']]){
+    const locked=lv<need;
+    $(id).classList.toggle('locked',locked);label(id,locked?'🔒':emoji,locked?`Level ${need}`:text);
+  }
+}
+function openLocked(id,show,name){
+  if(levelOf(caught)<UNLOCK[id]){if(state==='idle')say(`${name} unlocks at level ${UNLOCK[id]}`);return}
+  show();toggle(id);
+}
+$('forgeBtn').onclick=()=>openLocked('forge',showForge,'Forge');
+$('enchBtn').onclick=()=>openLocked('ench',()=>{pick=null;showEnchant()},'Enchant');
+$('shopBtn').onclick=()=>{showShop();toggle('shop')};
+$('bagBtn').onclick=()=>{showBag();toggle('bag')};
+
+$('play').onclick=async()=>{
+  $('start').hidden=true;
+  try{
+    const D=window.DeviceOrientationEvent;
+    if(D&&(!D.requestPermission||await D.requestPermission()==='granted'))
+      addEventListener('deviceorientation',e=>{if(e.beta===null||e.alpha===null)return;sensor=true;ori={a:e.alpha,b:e.beta,g:e.gamma}});
+  }catch(e){}
+  try{$('cam').srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+  catch(e){$('cam').hidden=true;say('Camera blocked here. Drag to look around')}
+  setTimeout(()=>{if(!sensor&&!$('cam').hidden)say('Drag the screen to look around')},1500);
+};
+$('world').onpointerdown=e=>{if(!e.target.closest('button,#bag,#rar,#shop,#ench,#forge,#zoo'))drag=[e.clientX,e.clientY]};
+onpointerup=onpointercancel=()=>drag=null;
+onpointermove=e=>{
+  if(!drag||sensor)return;
+  ori.a+=(e.clientX-drag[0])*.25;ori.b=Math.max(50,Math.min(130,ori.b+(e.clientY-drag[1])*.25));
+  drag=[e.clientX,e.clientY];
+};
+// ---- the zoo: a 2D map you drag around ----
+const CW=260,CH=240,EDGE=40; // one plot, and half the path width
+let pens=[],people=[],cols=2,rows=1,camX=0,camY=0,panFrom=null,zooLast=0,zooLoop=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function buildZoo(){
+  pens=bag.map((entry,i)=>{
+    const x=info(entry),name=x.animal.split(' ')[1];
+    return {...x,name,i,px:rand(70,150),py:rand(90,140),tx:rand(70,150),ty:rand(90,140)};
+  });
+  cols=Math.max(2,Math.ceil(Math.sqrt(pens.length)));rows=Math.max(1,Math.ceil(pens.length/cols));
+  people=Array.from({length:Math.min(6+pens.length,30)},()=>{
+    const gx=Math.random()*(cols+1)|0,gy=Math.random()*(rows+1)|0;
+    return {gx,gy,x:gx*CW,y:gy*CH,speed:rand(30,60),shift:rand(-18,18),shirt:`hsl(${rand(0,360)} 75% 55%)`};
+  });
+  $('zooTitle').textContent=pens.length?'Drag to explore your zoo':'Your zoo is empty. Catch an animal!';
+}
+// step towards a point, true when there
+function walk(o,xKey,yKey,tx,ty,step){
+  const dx=tx-o[xKey],dy=ty-o[yKey],d=Math.hypot(dx,dy);
+  if(d<=step){o[xKey]=tx;o[yKey]=ty;return true}
+  o[xKey]+=dx/d*step;o[yKey]+=dy/d*step;return false;
+}
+const INK='#2b2171';
+// habitat floor colour and whether it has water
+const HOME={Fox:['#ffc98a'],Panda:['#c9f27b'],Frog:['#a5ec7a',1],Lion:['#ffe27a'],Penguin:['#dff6ff',1],Elephant:['#e8cfae',1],Giraffe:['#ffd76e'],Turtle:['#ffe7a3',1]};
+// the game's chunky look: outline plus a solid shadow underneath
+function box(g,x,y,w,h,r,fill,drop=7){
+  g.lineWidth=5;g.strokeStyle=g.fillStyle=INK;
+  if(drop){g.beginPath();g.roundRect(x,y+drop,w,h,r);g.fill();g.stroke()}
+  g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();g.stroke();
+}
+function ball(g,x,y,r,fill,line=4){g.fillStyle=fill;g.strokeStyle=INK;g.lineWidth=line;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke()}
+function words(g,text,x,y,size,fill='#fff'){
+  g.font=`700 ${size}px Fredoka,sans-serif`;g.lineJoin='round';
+  if(fill==='#fff'){g.lineWidth=5;g.strokeStyle=INK;g.strokeText(text,x,y)}
+  g.fillStyle=fill;g.fillText(text,x,y);
+}
+function drawZoo(now){
+  const dt=Math.min((now-zooLast)/1000,.05)||0;zooLast=now;
+  const c=$('zooMap'),W=c.clientWidth,H=c.clientHeight,k=devicePixelRatio||1,g=c.getContext('2d');
+  if(c.width!==Math.round(W*k)||c.height!==Math.round(H*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}
+  const mapW=cols*CW,mapH=rows*CH;
+  const clamp=(v,size,view,a,b)=>size+a+b<=view?(size-view+b-a)/2:Math.max(-a,Math.min(size-view+b,v));
+  camX=clamp(camX,mapW,W,70,70);camY=clamp(camY,mapH,H,170,130);
+  g.setTransform(k,0,0,k,0,0);g.fillStyle='#72d957';g.fillRect(0,0,W,H);
+  g.translate(-camX,-camY);g.textAlign='center';g.textBaseline='middle';
+  // grass tufts and flowers, fixed to the map
+  for(let x=Math.floor(camX/90)*90;x<camX+W+90;x+=90)for(let y=Math.floor(camY/90)*90;y<camY+H+90;y+=90){
+    const odd=Math.abs(x*7+y*13)/90%5;
+    g.fillStyle=odd<1?'#fff36d':odd<2?'#ff9fcb':'#63cc4a';g.beginPath();g.arc(x+odd*14,y+odd*9,odd<2?5:9,0,7);g.fill();
+  }
+  // paths: outline first, then sand on top so the crossings join up
+  for(const [edge,colour] of [[EDGE+5,INK],[EDGE,'#ffe3a8']]){
+    g.fillStyle=colour;
+    for(let i=0;i<=cols;i++){g.beginPath();g.roundRect(i*CW-edge,-edge,edge*2,mapH+edge*2,edge);g.fill()}
+    for(let j=0;j<=rows;j++){g.beginPath();g.roundRect(-edge,j*CH-edge,mapW+edge*2,edge*2,edge);g.fill()}
+  }
+  box(g,mapW/2-130,-68,260,48,24,'#ff5fa2');words(g,'WildlifeGO! Zoo',mapW/2,-43,24);
+  for(const q of pens){
+    const x=q.i%cols*CW+EDGE+4,y=(q.i/cols|0)*CH+EDGE+4,w=CW-EDGE*2-8,h=CH-EDGE*2-12;
+    const [floor,water]=HOME[q.name];
+    box(g,x,y,w,h,28,floor);
+    if(water){g.fillStyle='#6ee7ff';g.strokeStyle=INK;g.lineWidth=4;g.beginPath();g.ellipse(x+w-52,y+h-36,36,19,0,0,7);g.fill();g.stroke()}
+    else{box(g,x+w-31,y+h-52,10,28,4,'#c98a4b',0);ball(g,x+w-26,y+h-58,18,'#3fbf5a')}
+    ball(g,x+22,y+h-22,10,'#3fbf5a');
+    if(walk(q,'px','py',q.tx,q.ty,18*dt)){q.tx=rand(38,w-38);q.ty=rand(80,h-40)}
+    const hop=-Math.abs(Math.sin(now/250+q.i))*6;
+    g.fillStyle='#0002';g.beginPath();g.ellipse(x+q.px,y+q.py+30,26,7,0,0,7);g.fill();
+    g.font='54px sans-serif';g.fillStyle='#000';g.fillText(q.animal.split(' ')[0],x+q.px,y+q.py+hop);
+    // front fence
+    box(g,x+8,y+h-14,w-16,7,4,'#fff',0);
+    for(let n=0;n<6;n++)box(g,x+12+n*(w-36)/5,y+h-24,12,26,6,'#fff',0);
+    box(g,x+14,y-8,w-28,44,18,q.r[2],5);
+    words(g,q.name,x+w/2,y+7,18);words(g,q.label,x+w/2,y+25,12,INK);
+  }
+  for(const v of people){
+    if(walk(v,'x','y',v.gx*CW,v.gy*CH,v.speed*dt)){
+      const next=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[v.gx+a,v.gy+b]).filter(([a,b])=>a>=0&&b>=0&&a<=cols&&b<=rows);
+      [v.gx,v.gy]=next[Math.random()*next.length|0];
+    }
+    const x=v.x+v.shift,y=v.y+v.shift+Math.sin(now/100+v.speed)*2;
+    g.fillStyle='#0002';g.beginPath();g.ellipse(x,y+24,13,5,0,0,7);g.fill();
+    if(v.speed>50){g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.moveTo(x+9,y+4);g.lineTo(x+19,y-28);g.stroke();ball(g,x+19,y-37,10,'#ff5f52',3)}
+    box(g,x-7,y+14,5,9,2,INK,0);box(g,x+2,y+14,5,9,2,INK,0);
+    box(g,x-10,y-2,20,20,8,v.shirt,0);
+    ball(g,x,y-13,11,'#d99a6c');
+    g.fillStyle=INK;g.fillRect(x-5,y-15,3,4);g.fillRect(x+2,y-15,3,4);
+    g.lineWidth=2;g.beginPath();g.arc(x,y-11,4,.3,2.8);g.stroke();
+  }
+  zooLoop=requestAnimationFrame(drawZoo);
+}
+$('zooBtn').onclick=()=>{
+  if(state==='catch'||state==='got')return;
+  if(state==='scan')reset('Look around for animals');
+  closePanels();buildZoo();camX=camY=-1e4;$('zoo').hidden=false;zooLast=performance.now();zooLoop=requestAnimationFrame(drawZoo);
+};
+$('zooClose').onclick=()=>{$('zoo').hidden=true;cancelAnimationFrame(zooLoop);panFrom=null};
+$('zooMap').onpointerdown=e=>{panFrom=[e.clientX,e.clientY];$('zooMap').setPointerCapture(e.pointerId)};
+$('zooMap').onpointermove=e=>{if(!panFrom)return;camX-=e.clientX-panFrom[0];camY-=e.clientY-panFrom[1];panFrom=[e.clientX,e.clientY]};
+$('zooMap').onpointerup=$('zooMap').onpointercancel=()=>panFrom=null;
+
+[0,70,140,215,290].forEach(spawn);count();showMoney();showLevel();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
